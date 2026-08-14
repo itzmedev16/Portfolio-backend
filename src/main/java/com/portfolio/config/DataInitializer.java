@@ -25,6 +25,12 @@ public class DataInitializer implements CommandLineRunner {
         this.adminUserRepository = adminUserRepository;
         this.passwordEncoder = passwordEncoder;
     }
+    //remove after the changes
+    boolean matches = passwordEncoder.matches(
+        defaultPassword,
+        admin.getPassword()
+    );
+     log.info("Admin password BCrypt match test: {}", matches);
 
    @Override
     public void run(String... args) {
