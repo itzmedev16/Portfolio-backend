@@ -26,20 +26,17 @@ public class DataInitializer implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @Override
+   @Override
     public void run(String... args) {
-        // Check if default admin account exists
-        if (!adminUserRepository.existsByEmail(defaultEmail)) {
-            AdminUser admin = AdminUser.builder()
+    AdminUser admin = adminUserRepository.findByEmail(defaultEmail)
+            .orElseGet(() -> AdminUser.builder()
                     .email(defaultEmail)
-                    .password(passwordEncoder.encode(defaultPassword))
                     .role("ROLE_ADMIN")
-                    .build();
-
-            adminUserRepository.save(admin);
-            log.info("Successfully initialized default administrator account with email: {}", defaultEmail);
-        } else {
-            log.info("Default administrator account already exists. Skipping initialization.");
-        }
-    }
+                    .build());
+    admin.setEmail(defaultEmail);
+    admin.setPassword(passwordEncoder.encode(defaultPassword));
+    admin.setRole("ROLE_ADMIN");
+    adminUserRepository.save(admin);
+    log.info("Admin account initialized/updated: {}", defaultEmail);
+}
 }
