@@ -21,28 +21,35 @@ public class DataInitializer implements CommandLineRunner {
     @Value("${app.admin.password}")
     private String defaultPassword;
 
-    public DataInitializer(AdminUserRepository adminUserRepository, PasswordEncoder passwordEncoder) {
+    public DataInitializer(
+            AdminUserRepository adminUserRepository,
+            PasswordEncoder passwordEncoder) {
         this.adminUserRepository = adminUserRepository;
         this.passwordEncoder = passwordEncoder;
     }
-    //remove after the changes
-    boolean matches = passwordEncoder.matches(
-        defaultPassword,
-        admin.getPassword()
-    );
-     log.info("Admin password BCrypt match test: {}", matches);
 
-   @Override
+    @Override
     public void run(String... args) {
-    AdminUser admin = adminUserRepository.findByEmail(defaultEmail)
-            .orElseGet(() -> AdminUser.builder()
-                    .email(defaultEmail)
-                    .role("ROLE_ADMIN")
-                    .build());
-    admin.setEmail(defaultEmail);
-    admin.setPassword(passwordEncoder.encode(defaultPassword));
-    admin.setRole("ROLE_ADMIN");
-    adminUserRepository.save(admin);
-    log.info("Admin account initialized/updated: {}", defaultEmail);
-}
+
+        AdminUser admin = adminUserRepository.findByEmail(defaultEmail)
+                .orElseGet(() -> AdminUser.builder()
+                        .email(defaultEmail)
+                        .role("ROLE_ADMIN")
+                        .build());
+
+        admin.setEmail(defaultEmail);
+        admin.setPassword(passwordEncoder.encode(defaultPassword));
+        admin.setRole("ROLE_ADMIN");
+
+        adminUserRepository.save(admin);
+
+        // Temporary diagnostic
+        boolean matches = passwordEncoder.matches(
+                defaultPassword,
+                admin.getPassword()
+        );
+
+        log.info("Admin account initialized/updated: {}", defaultEmail);
+        log.info("Admin password BCrypt match test: {}", matches);
+    }
 }
